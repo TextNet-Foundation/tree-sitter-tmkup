@@ -4,6 +4,7 @@ module.exports = grammar({
   extras: $ => [/\s/],
   conflicts: $ => [
     [$.table],
+    [$.list],
     [$.list, $.horizontal_rule],
   ],
   rules: {
