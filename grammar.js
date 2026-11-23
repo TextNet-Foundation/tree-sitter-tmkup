@@ -32,10 +32,10 @@ module.exports = grammar({
 
     metadata_line: $ => seq(
       optional(/\s+/),
-      field: $.metadata_key,
+      $.metadata_key,
       ':',
       optional(/\s+/),
-      value: $.metadata_value,
+      $.metadata_value,
       '\n',
     ),
 
@@ -43,9 +43,9 @@ module.exports = grammar({
     metadata_value: $ => token(choice(/"[^"\n]*"/, /[^\n]+/)),
 
     heading: $ => seq(
-      marker: $.heading_marker,
+      $.heading_marker,
       ' ',
-      text: $.heading_text,
+      $.heading_text,
       optional(seq(' ', repeat('#'))),
       '\n',
     ),
@@ -56,10 +56,10 @@ module.exports = grammar({
     horizontal_rule: $ => seq(choice('---', '***'), '\n'),
 
     code_block: $ => seq(
-      fence_open: $.code_fence,
+      $.code_fence,
       '\n',
       repeat($.code_line),
-      fence_close: '```',
+      '```',
       '\n',
     ),
 
@@ -67,47 +67,47 @@ module.exports = grammar({
     code_line: $ => token(/[^\n]*\n/),
 
     info_block: $ => seq(
-      open: $.block_open_marker,
+      $.block_open_marker,
       optional($.attrs),
       '\n',
       repeat($.paragraph),
-      close: $.block_close_marker,
+      $.block_close_marker,
       '\n',
     ),
 
     border_block: $ => seq(
-      open: $.block_open_marker,
+      $.block_open_marker,
       optional($.attrs),
       '\n',
       repeat($.paragraph),
-      close: $.block_close_marker,
+      $.block_close_marker,
       '\n',
     ),
 
     spoiler: $ => seq(
-      open: $.block_open_marker,
+      $.block_open_marker,
       optional($.attrs),
       '\n',
       repeat($.paragraph),
-      close: $.block_close_marker,
+      $.block_close_marker,
       '\n',
     ),
 
     form_block: $ => seq(
-      open: $.block_open_marker,
+      $.block_open_marker,
       optional($.attrs),
       '\n',
       repeat($.paragraph),
-      close: $.block_close_marker,
+      $.block_close_marker,
       '\n',
     ),
 
     table_wrapper: $ => seq(
-      open: $.table_open,
+      $.table_open,
       optional($.attrs),
       '\n',
       $.table,
-      close: $.block_close_marker,
+      $.block_close_marker,
       '\n',
     ),
 
@@ -130,9 +130,9 @@ module.exports = grammar({
     list: $ => repeat1($.list_item),
     list_item: $ => seq(
       optional(/[ \t]+/),
-      marker: $.list_marker,
+      $.list_marker,
       ' ',
-      text: $.list_text,
+      $.list_text,
       '\n',
     ),
 
