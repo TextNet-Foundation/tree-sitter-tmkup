@@ -2,6 +2,10 @@
 module.exports = grammar({
   name: 'tmkup',
   extras: $ => [/\s/],
+  conflicts: $ => [
+    [$.table],
+    [$.list, $.horizontal_rule],
+  ],
   rules: {
     document: $ => repeat($._block),
 

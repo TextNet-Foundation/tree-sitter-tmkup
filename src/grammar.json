@@ -1355,7 +1355,15 @@
       "value": "\\s"
     }
   ],
-  "conflicts": [],
+  "conflicts": [
+    [
+      "table"
+    ],
+    [
+      "list",
+      "horizontal_rule"
+    ]
+  ],
   "precedences": [],
   "externals": [],
   "inline": [],
