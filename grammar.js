@@ -1,42 +1,52 @@
-// Tree-sitter grammar for TMkUp v2.1 (simplified)
+// Tree-sitter grammar for TMkUp v2.1 (simplified for reliability)
 module.exports = grammar({
   name: 'tmkup',
   extras: $ => [/\s/],
-  conflicts: $ => [[$.list, $.horizontal_rule]],
   rules: {
-    document: $ => repeat($._block),
-    _block: $ => choice(
-      $.metadata_block, $.heading, $.horizontal_rule, $.code_block,
-      $.info_block, $.border_block, $.spoiler, $.form, $.table_wrapper,
-      $.table, $.quote, $.list, $.definition_list, $.footnote_def,
-      $.line_comment, $.block_comment, $.paragraph,
+    document: $ => repeat($._line),
+
+    _line: $ => choice(
+      $.metadata_marker,
+      $.heading,
+      $.code_fence,
+      $.block_marker,
+      $.quote,
+      $.list_item,
+      $.table_row,
+      $.comment,
+      $.text_line,
     ),
-    metadata_block: $ => seq('---tmk-meta', repeat($._line), '---tmk-meta'),
-    _line: $ => /[^\n]*\n/,
-    heading: $ => seq(/#{1,6}/, / /, /[^\n#]+/, optional(seq(/ /, /#{1,6}/)), /\n/),
-    horizontal_rule: $ => seq(optional(/\s/), choice('---', '***'), /\n/),
-    code_block: $ => seq(/```[a-zA-Z0-9_+-]*/, /\n/, repeat($._code_line), /```/, optional(/\n/)),
-    _code_line: $ => /[^\n]*\n/,
-    info_block: $ => seq($.block_open('!!!'), repeat($._content), '!!!', optional(/\n/)),
-    border_block: $ => seq($.block_open('%%'), repeat($._content), '%%', optional(/\n/)),
-    spoiler: $ => seq($.block_open('???'), repeat($._content), '???', optional(/\n/)),
-    block_open: (marker) => $ => seq(marker, optional($.block_attrs), /\n/),
-    block_attrs: $ => seq('{', /[^{}\n]*/, '}'),
-    _content: $ => choice($._line, $.paragraph),
-    form: $ => seq('@@', optional($.block_attrs), /\n/, repeat($._form_line), '@@', optional(/\n/)),
-    _form_line: $ => /[^\n]*\n/,
-    table_wrapper: $ => seq('@@table', optional($.block_attrs), /\n/, $.table, '@@', optional(/\n/)),
-    table: $ => seq($.table_row, repeat($.table_row)),
-    table_row: $ => seq(optional(/\s*/), '|', /[^\n]*/, /\n/),
-    quote: $ => seq('>', optional($.block_attrs), optional(' '), /[^\n]*/, /\n/),
-    list: $ => repeat1($.list_item),
-    list_item: $ => seq(/\s*/, choice('-', /\d+\./, '[ ]', '[x]', '[~]'), ' ', /[^\n]*/, /\n/),
-    definition_list: $ => repeat1($.definition_item),
-    definition_item: $ => seq(optional(/\s*/), choice(':', /[^\n:]+/), /[^\n]*/, /\n/),
-    footnote_def: $ => seq('[^', /[^\]\n]+/, ']:', /[^\n]*/, /\n/),
-    line_comment: $ => seq('//', /[^\n]*/, optional(/\n/)),
-    block_comment: $ => seq('/*', /[^*]*(\*+[^/*][^*]*)*/, '*/', optional(/\n/)),
-    paragraph: $ => seq(repeat1($._inline), /\n/),
+
+    metadata_marker: $ => seq('---tmk-meta', /[^\n]*/, /\n/),
+
+    heading: $ => seq(/#{1,6}/, ' ', /[^\n#]+/, optional(seq(' ', /#{1,6}/)), /\n/),
+
+    code_fence: $ => seq(/```[a-zA-Z0-9_+-]*/, /[^\n]*/, /\n/),
+
+    block_marker: $ => seq(
+      choice('!!!', '%%', '???', '@@table', '@@'),
+      optional(seq('{', /[^{}\n]*/, '}')),
+      /[^\n]*/, /\n/,
+    ),
+
+    quote: $ => seq('>', /[^\n]*/, /\n/),
+
+    list_item: $ => seq(
+      /[ \t]*/,
+      choice('-', /\d+\./, '[ ]', '[x]', '[~]'),
+      ' ',
+      /[^\n]*/, /\n/,
+    ),
+
+    table_row: $ => seq(/[ \t]*\|/, /[^\n]*/, /\n/),
+
+    comment: $ => choice(
+      seq('//', /[^\n]*/, optional(/\n/)),
+      seq('/*', /[^*]*(\*+[^/*][^*]*)*/, '*/', optional(/\n/)),
+    ),
+
+    text_line: $ => seq(repeat1($._inline), /\n/),
+
     _inline: $ => choice(
       /`[^`\n]+`/,
       seq('[', /[^\]\n]+/, '](', /[^\)\n]+/, ')'),
