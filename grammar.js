@@ -1,162 +1,72 @@
-// Tree-sitter grammar for TMkUp v2.1
+// Tree-sitter grammar for TMkUp v2.1 — flat, conflict-free
 module.exports = grammar({
   name: 'tmkup',
   extras: $ => [/\s/],
-  conflicts: $ => [
-    [$.table],
-    [$.list],
-    [$.list, $.horizontal_rule],
-  ],
   rules: {
-    document: $ => repeat($._block),
+    document: $ => repeat($._line),
 
-    _block: $ => choice(
-      $.metadata_block,
+    _line: $ => choice(
+      $.metadata_marker,
+      $.metadata_line,
       $.heading,
       $.horizontal_rule,
-      $.code_block,
-      $.info_block,
-      $.border_block,
-      $.spoiler,
-      $.form_block,
-      $.table_wrapper,
-      $.table,
+      $.code_fence,
+      $.block_marker,
+      $.block_close,
+      $.table_row,
+      $.list_item,
       $.quote,
-      $.list,
-      $.footnote_def,
       $.comment,
-      $.paragraph,
+      $.footnote_def,
+      $.text_line,
     ),
 
-    metadata_block: $ => seq(
-      '---tmk-meta',
-      repeat($.metadata_line),
-      '---tmk-meta',
-      '\n',
-    ),
+    metadata_marker: $ => /---tmk-meta\n/,
 
     metadata_line: $ => seq(
-      optional(/\s+/),
+      /[ \t]*/,
       $.metadata_key,
       ':',
-      optional(/\s+/),
+      /[ \t]*/,
       $.metadata_value,
       '\n',
     ),
 
     metadata_key: $ => token(/[\w-]+/),
-    metadata_value: $ => token(choice(/"[^"\n]*"/, /[^\n]+/)),
+    metadata_value: $ => token(/[^\n]+/),
 
-    heading: $ => seq(
-      $.heading_marker,
-      ' ',
-      $.heading_text,
-      optional(seq(' ', repeat('#'))),
-      '\n',
-    ),
-
+    heading: $ => seq($.heading_marker, ' ', /[^\n]+/, '\n'),
     heading_marker: $ => token(/#{1,6}/),
-    heading_text: $ => token(/[^\n#]+/),
 
     horizontal_rule: $ => seq(choice('---', '***'), '\n'),
 
-    code_block: $ => seq(
-      $.code_fence,
-      '\n',
-      repeat($.code_line),
-      '```',
-      '\n',
-    ),
+    code_fence: $ => seq($.code_fence_open, '\n'),
+    code_fence_open: $ => token(seq('```', optional(/[a-zA-Z0-9_+-]+/))),
 
-    code_fence: $ => token(seq('```', /[a-zA-Z0-9_+-]*/)),
-    code_line: $ => token(/[^\n]*\n/),
-
-    info_block: $ => seq(
-      $.block_open_marker,
-      optional($.attrs),
-      '\n',
-      repeat($.paragraph),
-      $.block_close_marker,
-      '\n',
-    ),
-
-    border_block: $ => seq(
-      $.block_open_marker,
-      optional($.attrs),
-      '\n',
-      repeat($.paragraph),
-      $.block_close_marker,
-      '\n',
-    ),
-
-    spoiler: $ => seq(
-      $.block_open_marker,
-      optional($.attrs),
-      '\n',
-      repeat($.paragraph),
-      $.block_close_marker,
-      '\n',
-    ),
-
-    form_block: $ => seq(
-      $.block_open_marker,
-      optional($.attrs),
-      '\n',
-      repeat($.paragraph),
-      $.block_close_marker,
-      '\n',
-    ),
-
-    table_wrapper: $ => seq(
-      $.table_open,
-      optional($.attrs),
-      '\n',
-      $.table,
-      $.block_close_marker,
-      '\n',
-    ),
-
-    block_open_marker: $ => token(choice('!!!', '%%', '???', '@@')),
-    table_open: $ => token('@@table'),
-    block_close_marker: $ => token(choice('!!!', '%%', '???', '@@')),
+    block_marker: $ => seq($.block_open, optional($.attrs), /[^\n]*\n/),
+    block_open: $ => token(choice('!!!', '%%', '???', '@@table', '@@')),
+    block_close: $ => token(choice('!!!', '%%', '???', '@@')) >> /[^\n]*\n/,
 
     attrs: $ => seq('{', repeat($.attr), '}'),
-    attr: $ => seq($.attr_key, '=', $.attr_value, optional(' ')),
+    attr: $ => seq($.attr_key, '=', $.attr_value),
     attr_key: $ => token(/[\w-]+/),
-    attr_value: $ => token(choice(/"[^"\n]*"/, /[\w.-]+/)),
+    attr_value: $ => token(choice(/"[^"\n]*"/, /[\w.,-]+/)),
 
-    table: $ => repeat1($.table_row),
-    table_row: $ => seq('|', repeat(seq($.table_cell, '|')), '\n'),
-    table_cell: $ => token(/[^|\n]*/),
+    table_row: $ => seq(/[ \t]*\|/, /[^\n]*\n/),
 
-    quote: $ => seq('>', optional($.attrs), optional(' '), $.quote_text, '\n'),
-    quote_text: $ => token(/[^\n]+/),
-
-    list: $ => repeat1($.list_item),
-    list_item: $ => seq(
-      optional(/[ \t]+/),
-      $.list_marker,
-      ' ',
-      $.list_text,
-      '\n',
-    ),
-
+    list_item: $ => seq(/[ \t]*/, $.list_marker, ' ', /[^\n]*\n/),
     list_marker: $ => token(choice('-', '[ ]', '[x]', '[~]', /\d+\./)),
-    list_text: $ => token(/[^\n]+/),
 
-    footnote_def: $ => seq('[^', $.footnote_id, ']:', $.footnote_text, '\n'),
-    footnote_id: $ => token(/[^\]\n]+/),
-    footnote_text: $ => token(/[^\n]+/),
+    quote: $ => seq('>', optional($.attrs), /[^\n]*\n/),
+
+    footnote_def: $ => seq('[^', /[^\]\n]+/, ']:', /[^\n]*\n/),
 
     comment: $ => choice(
-      $.line_comment,
-      $.block_comment,
+      seq('//', /[^\n]*\n/),
+      seq('/*', /[^*]*(\*+[^/*][^*]*)*/, '*/', '\n'),
     ),
 
-    line_comment: $ => seq('//', token(/[^\n]*/), '\n'),
-    block_comment: $ => seq('/*', token(/[^*]*(\*+[^/*][^*]*)*/), '*/', '\n'),
-
-    paragraph: $ => seq(repeat1($._inline), '\n'),
+    text_line: $ => seq(repeat1($._inline), '\n'),
 
     _inline: $ => choice(
       $.inline_code,
@@ -165,24 +75,22 @@ module.exports = grammar({
       $.footnote_ref,
       $.variable,
       $.color_tag,
+      $.color_close,
       $.style,
       $.text,
     ),
 
-    inline_code: $ => seq('`', $.code_text, '`'),
-    code_text: $ => token(/[^`\n]+/),
+    inline_code: $ => seq('`', /[^`\n]+/, '`'),
 
-    link: $ => seq('[', $.link_text, ']', '(', $.link_url, ')'),
+    link: $ => seq('[', $.link_text, '](', $.link_url, ')'),
     link_text: $ => token(/[^\]\n]+/),
     link_url: $ => token(/[^\)\n]+/),
 
-    image: $ => seq('![', $.image_alt, ']', '(', $.image_src, optional(seq(' ', $.attrs)), ')'),
-    image_alt: $ => token(/[^\]\n]*/),
-    image_src: $ => token(/[^\s)\n]+/),
+    image: $ => seq('![', /[^\]\n]*/, '](', /[^\s)\n]+/, optional(seq(' ', $.attrs)), ')'),
 
-    footnote_ref: $ => seq('[^', $.footnote_id, ']'),
+    footnote_ref: $ => seq('[^', /[^\]\n]+/, ']'),
 
-    variable: $ => seq('{{', optional(/\s+/), $.var_name, optional(/\s+/), '}}'),
+    variable: $ => seq('{{', /[ \t]*/, $.var_name, /[ \t]*/, '}}'),
     var_name: $ => token(/[\w-]+/),
 
     color_tag: $ => seq('{', $.color_name, '}'),
@@ -190,24 +98,14 @@ module.exports = grammar({
     color_name: $ => token(/(bg-)?b?(red|green|blue|yellow|magenta|cyan|white|black)/),
 
     style: $ => choice(
-      $.bold_italic,
-      $.bold,
-      $.italic,
-      $.strikethrough,
-      $.highlight,
-      $.superscript,
-      $.subscript,
+      seq('***', /[^*\n]+/, '***'),
+      seq('**', /[^*\n]+/, '**'),
+      seq('*', /[^*\n]+/, '*'),
+      seq('~~', /[^~\n]+/, '~~'),
+      seq('==', /[^=\n]+/, '=='),
+      seq('^', /[^\^\n]+/, '^'),
+      seq('~', /[^~\n]+/, '~'),
     ),
-
-    bold_italic: $ => seq('***', $.style_text, '***'),
-    bold: $ => seq('**', $.style_text, '**'),
-    italic: $ => seq('*', $.style_text, '*'),
-    strikethrough: $ => seq('~~', $.style_text, '~~'),
-    highlight: $ => seq('==', $.style_text, '=='),
-    superscript: $ => seq('^', $.style_text, '^'),
-    subscript: $ => seq('~', $.style_text, '~'),
-
-    style_text: $ => token(/[^*~=^\n]+/),
 
     text: $ => token(/[^\n`*~^=\[\]{}!%#>-]+/),
   },
