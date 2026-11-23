@@ -1,13 +1,111 @@
 [
   {
-    "type": "block_marker",
+    "type": "attr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "attr_key",
+          "named": true
+        },
+        {
+          "type": "attr_value",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "attr_key",
     "named": true,
     "fields": {}
   },
   {
-    "type": "code_fence",
+    "type": "attrs",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "block_close",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "block_marker",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "attrs",
+          "named": true
+        },
+        {
+          "type": "block_open",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "code_fence",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "code_fence_open",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "color_close",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "color_name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "color_tag",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "color_name",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "comment",
@@ -24,6 +122,10 @@
       "required": false,
       "types": [
         {
+          "type": "block_close",
+          "named": true
+        },
+        {
           "type": "block_marker",
           "named": true
         },
@@ -36,11 +138,23 @@
           "named": true
         },
         {
+          "type": "footnote_def",
+          "named": true
+        },
+        {
           "type": "heading",
           "named": true
         },
         {
+          "type": "horizontal_rule",
+          "named": true
+        },
+        {
           "type": "list_item",
+          "named": true
+        },
+        {
+          "type": "metadata_line",
           "named": true
         },
         {
@@ -63,22 +177,140 @@
     }
   },
   {
+    "type": "footnote_def",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "footnote_ref",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "heading",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "heading_marker",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "horizontal_rule",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "image",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "attrs",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "inline_code",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "link",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "link_text",
+          "named": true
+        },
+        {
+          "type": "link_url",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "link_text",
     "named": true,
     "fields": {}
   },
   {
     "type": "list_item",
     "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "list_marker",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "metadata_key",
+    "named": true,
     "fields": {}
   },
   {
-    "type": "metadata_marker",
+    "type": "metadata_line",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "metadata_key",
+          "named": true
+        },
+        {
+          "type": "metadata_value",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "metadata_value",
     "named": true,
     "fields": {}
   },
   {
     "type": "quote",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "attrs",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "style",
     "named": true,
     "fields": {}
   },
@@ -90,14 +322,76 @@
   {
     "type": "text_line",
     "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "color_close",
+          "named": true
+        },
+        {
+          "type": "color_tag",
+          "named": true
+        },
+        {
+          "type": "footnote_ref",
+          "named": true
+        },
+        {
+          "type": "image",
+          "named": true
+        },
+        {
+          "type": "inline_code",
+          "named": true
+        },
+        {
+          "type": "link",
+          "named": true
+        },
+        {
+          "type": "style",
+          "named": true
+        },
+        {
+          "type": "text",
+          "named": true
+        },
+        {
+          "type": "variable",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "var_name",
+    "named": true,
     "fields": {}
   },
   {
-    "type": " ",
+    "type": "variable",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "var_name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "\n",
     "named": false
   },
   {
-    "type": "!!!",
+    "type": " ",
     "named": false
   },
   {
@@ -105,11 +399,19 @@
     "named": false
   },
   {
-    "type": "%%",
+    "type": ")",
     "named": false
   },
   {
-    "type": ")",
+    "type": "*",
+    "named": false
+  },
+  {
+    "type": "**",
+    "named": false
+  },
+  {
+    "type": "***",
     "named": false
   },
   {
@@ -117,11 +419,7 @@
     "named": false
   },
   {
-    "type": "-",
-    "named": false
-  },
-  {
-    "type": "---tmk-meta",
+    "type": "---",
     "named": false
   },
   {
@@ -133,19 +431,19 @@
     "named": false
   },
   {
+    "type": ":",
+    "named": false
+  },
+  {
+    "type": "=",
+    "named": false
+  },
+  {
+    "type": "==",
+    "named": false
+  },
+  {
     "type": ">",
-    "named": false
-  },
-  {
-    "type": "???",
-    "named": false
-  },
-  {
-    "type": "@@",
-    "named": false
-  },
-  {
-    "type": "@@table",
     "named": false
   },
   {
@@ -153,19 +451,7 @@
     "named": false
   },
   {
-    "type": "[ ]",
-    "named": false
-  },
-  {
     "type": "[^",
-    "named": false
-  },
-  {
-    "type": "[x]",
-    "named": false
-  },
-  {
-    "type": "[~]",
     "named": false
   },
   {
@@ -175,6 +461,54 @@
   {
     "type": "](",
     "named": false
+  },
+  {
+    "type": "]:",
+    "named": false
+  },
+  {
+    "type": "^",
+    "named": false
+  },
+  {
+    "type": "`",
+    "named": false
+  },
+  {
+    "type": "attr_value",
+    "named": true
+  },
+  {
+    "type": "block_open",
+    "named": true
+  },
+  {
+    "type": "code_fence_open",
+    "named": true
+  },
+  {
+    "type": "color_name",
+    "named": true
+  },
+  {
+    "type": "heading_marker",
+    "named": true
+  },
+  {
+    "type": "link_url",
+    "named": true
+  },
+  {
+    "type": "list_marker",
+    "named": true
+  },
+  {
+    "type": "metadata_marker",
+    "named": true
+  },
+  {
+    "type": "text",
+    "named": true
   },
   {
     "type": "{",
@@ -194,6 +528,14 @@
   },
   {
     "type": "}}",
+    "named": false
+  },
+  {
+    "type": "~",
+    "named": false
+  },
+  {
+    "type": "~~",
     "named": false
   }
 ]

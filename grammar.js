@@ -45,7 +45,7 @@ module.exports = grammar({
 
     block_marker: $ => seq($.block_open, optional($.attrs), /[^\n]*\n/),
     block_open: $ => token(choice('!!!', '%%', '???', '@@table', '@@')),
-    block_close: $ => token(choice('!!!', '%%', '???', '@@')) >> /[^\n]*\n/,
+    block_close: $ => seq(token(choice('!!!', '%%', '???', '@@')), /[^\n]*\n/),
 
     attrs: $ => seq('{', repeat($.attr), '}'),
     attr: $ => seq($.attr_key, '=', $.attr_value),
