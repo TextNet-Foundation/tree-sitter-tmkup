@@ -1,0 +1,7 @@
+{
+  "name": "tree-sitter-tmkup",
+  "version": "0.1.0",
+  "description": "Tree-sitter grammar for TMkUp",
+  "main": "bindings/node",
+  "license": "GPL-3.0-or-later"
+}

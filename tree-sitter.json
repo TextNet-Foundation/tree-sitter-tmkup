@@ -1,0 +1,13 @@
+{
+  "grammars": [
+    {
+      "name": "tmkup",
+      "scope": "source.tmkup",
+      "file-types": ["tmkup", "tmk"],
+      "injection-regex": "^tmkup$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0"
+  }
+}
