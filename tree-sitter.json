@@ -4,7 +4,8 @@
       "name": "tmkup",
       "scope": "source.tmkup",
       "file-types": ["tmkup", "tmk"],
-      "injection-regex": "^tmkup$"
+      "injection-regex": "^tmkup$",
+      "highlights": "../Zed-TMkUp-Language-Support/languages/tmkup/highlights.scm"
     }
   ],
   "metadata": {
